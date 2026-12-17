@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>No és qui reserva, sinó com i quan · Cancel·lacions hoteleres</title>
+<meta name="claude:search" content="Relat visual amb desplaçament (scrollytelling) sobre les cancel·lacions de dos hotels portuguesos, fet amb Plotly.js. El lector avança per vuit escenes amb gràfics de quadrícula, marimekko, línies, dumbbell, Sankey, pendent, papallona i corba acumulada, i pot triar l'hotel. Història de dades tipus reportatge periodístic.">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.35.2/plotly.min.js"></script>
+<style>
+:root{--canc:#D85A30;--city:#1F4E79;--res:#B07D24;--ok:#1D7F63;--gray:#9A9A9A;--light:#E6E6E6;--fg:#1d1d1f;--muted:#5f6368;--bg:#ffffff;--panel:#ffffff;--line:#e2e0db}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--fg);background:var(--bg);line-height:1.55}
+header.hero{max-width:1100px;margin:0 auto;padding:56px 24px 24px}
+.hero h1{font-size:clamp(28px,4vw,40px);line-height:1.15;margin:0 0 12px;font-weight:700;letter-spacing:-.01em}
+.hero p.lede{font-size:19px;color:var(--muted);max-width:760px;margin:0}
+.bar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.96);border-bottom:1px solid var(--line);backdrop-filter:blur(4px)}
+.bar-in{max-width:1100px;margin:0 auto;padding:10px 24px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.bar span{font-size:13px;color:var(--muted);margin-right:4px}
+.btn{font:inherit;font-size:14px;padding:5px 14px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--fg);cursor:pointer}
+.btn[aria-pressed="true"]{background:var(--fg);color:#fff;border-color:var(--fg)}
+.bar small{font-size:12px;color:var(--muted);margin-left:auto}
+.scene{max-width:1100px;margin:0 auto;padding:48px 24px;display:grid;grid-template-columns:minmax(0,35fr) minmax(0,65fr);gap:40px;border-top:1px solid var(--line)}
+.scene.climax{background:var(--panel);max-width:none;padding-left:calc(max(24px,(100% - 1052px)/2));padding-right:calc(max(24px,(100% - 1052px)/2))}
+.tag{text-transform:uppercase;letter-spacing:.09em;font-size:12px;color:var(--muted);margin:0 0 6px;font-weight:600}
+.scene h2{font-size:24px;line-height:1.25;margin:0 0 14px;font-weight:700}
+.step{padding:18px 0 22px;min-height:42vh;opacity:.35;transition:opacity .3s}
+.step.active,.step.static{opacity:1}
+.step p{margin:0 0 10px;font-size:17px}
+.k{color:var(--canc);font-weight:700;white-space:nowrap}
+.read{font-size:13px;color:var(--muted);font-style:italic;border-left:3px solid var(--line);padding-left:10px;margin-top:12px}
+.note{font-size:13px;color:var(--muted);margin-top:10px}
+.chart-col{position:relative}
+.sticky{position:sticky;top:70px}
+.chart{width:100%;height:440px}
+.chart.short{height:240px}
+.chart.mid{height:300px}
+.cap{font-size:12px;color:var(--muted);margin:4px 0 0}
+.big{display:flex;gap:28px;flex-wrap:wrap;margin:14px 0 6px}
+.big div{min-width:120px}
+.big b{display:block;font-size:34px;line-height:1.1;color:var(--canc);font-variant-numeric:tabular-nums}
+.big span{font-size:13px;color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:22px}
+.card{border:1px solid var(--line);border-left:4px solid var(--ok);border-radius:0;padding:14px 16px;background:#fff}
+.card h3{margin:0 0 6px;font-size:16px}
+.card p{margin:0;font-size:14px;color:var(--muted)}
+.closing{max-width:860px;margin:0 auto;padding:48px 24px;text-align:center;border-top:1px solid var(--line)}
+.closing blockquote{font-size:22px;line-height:1.4;margin:0;font-weight:600}
+footer{max-width:1100px;margin:0 auto;padding:24px 24px 64px;color:var(--muted);font-size:14px}
+footer summary{cursor:pointer;color:var(--fg);font-weight:600}
+footer li{margin-bottom:6px}
+@media (max-width:900px){.scene{grid-template-columns:1fr;gap:12px}.sticky{position:static}.step{min-height:0;opacity:1}.chart{height:360px}}
+@media print{.bar{position:static}.sticky{position:static}.step{opacity:1;min-height:0}.scene{break-inside:avoid}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <h1>Temporalitat i característiques de les reserves. </br> Els motius de les cancel·lacions</h1>
+  <p class="lede">La visualització s'adreça a la direcció comercial i als responsables de màrqueting.</p>
+</header>
+
+<div class="bar" role="group" aria-label="Hotel">
+  <div class="bar-in">
+    <span>Hotel:</span>
+    <button class="btn" data-hotel="Tots" aria-pressed="true">Els dos</button>
+    <button class="btn" data-hotel="Ciutat" aria-pressed="false">Ciutat (Lisboa)</button>
+    <button class="btn" data-hotel="Platja" aria-pressed="false">Platja (Algarve)</button>
+    <small>El selector canvia els gràfics 3,4,5 i 9</small>
+  </div>
+</div>
+
+<!-- 0 · GANXO -->
+<section class="scene" id="s0">
+  <div>
+    <h2>Introducció. Gairebé 4 de cada 10 habitacions reservades no s'arriben a ocupar</h2>
+    <div class="step static">
+      <div class="big">
+        <div><b>37,5 %</b><span>de les habitacions reservades es cancel·len</span></div>
+        <div><b>44.009</b><span>cancel·lacions de 117.395</span></div>
+        <div><b>16,7 M€</b><span>en estades no realitzades (es poden tornar a vendre)</span></div>
+      </div>
+       </div>
+  </div>
+  <div class="chart-col"><div class="sticky"><div class="chart" id="c0" role="img" aria-label="Quadrícula de 100 habitacions, 37 cancel·lades"></div></div></div>
+</section>
+
+<!-- 1 · DOS HOTELS -->
+<section class="scene" id="s1">
+  <div>
+    <h2>Dos hotels, dos negocis. </br> La ciutat reserva dues de cada tres habitacions però acumula tres de cada quatre cancel·lacions</h2>
+  </div>
+  <div class="chart-col"><div class="sticky"><div class="chart" id="c1" role="img" aria-label="Marimekko de reserves i cancel·lacions per hotel"></div></div></div>
+</section>
+
+<!-- 2 · ANTELACIÓ -->
+<section class="scene climax" id="s2">
+  <div>
+    <h2>Com més antelació, més risc de cancel·lació </br>
+  </div>
+  <div class="chart-col"><div class="sticky">
+    <div class="chart mid" id="c2a" role="img" aria-label="Taxa de cancel·lació per tram d'antelació"></div>
+    <div class="chart short" id="c2b" role="img" aria-label="Pes de cada tram en reserves i cancel·lacions"></div>
+    <p class="cap" id="cap2"></p>
+  </div></div>
+</section>
+
+<!-- 3 · COMPROMÍS -->
+<section class="scene climax" id="s3">
+  <div>
+    <h2>El client que deixa preferències, no cancel·la</h2>
+  </div>
+  <div class="chart-col"><div class="sticky"><div class="chart" id="c3" role="img" aria-label="Taxa de cancel·lació amb i sense peticions especials per tram d'antelació"></div><p class="cap" id="cap3"></p></div></div>
+</section>
+
+<!-- 4 · EL GIR -->
+<section class="scene climax" id="s4">
+  <div>
+    <h2>El dipòsit no reemborsable no protegeix l'hotel</h2>
+
+  </div>
+  <div class="chart-col"><div class="sticky"><div class="chart" id="c4" role="img" aria-label="Fluxos de segment a tipus de dipòsit i resultat"></div><p class="cap" id="cap4"></p></div></div>
+</section>
+
+<!-- 5 · PER QUÈ LA CIUTAT -->
+<section class="scene climax" id="s5">
+  <div>
+    <h2>Si traiem els blocs, la diferència entre hotels es redueix a menys de la meitat</h2>
+  </div>
+  <div class="chart-col"><div class="sticky"><div class="chart" id="c5" role="img" aria-label="Taxa de cancel·lació per hotel amb totes les reserves i sense dipòsit"></div></div></div>
+</section>
+
+<!-- 6 · CONTRAPUNT -->
+<section class="scene" id="s6">
+  <div>
+    <h2>El client de baix risc reserva tard i viatja per feina</h2>
+
+  </div>
+  <div class="chart-col"><div class="sticky"><div class="chart" id="c6" role="img" aria-label="Segments dels clients nous i repetidors"></div></div></div>
+</section>
+
+<!-- 7 · QUÈ FER -->
+<section class="scene" id="s7">
+  <div>
+    <h2>Conclusió. La majoria de cancel·lacions arriben amb més d'un mes de marge</h2>
+  </div>
+  <div class="chart-col"><div class="sticky"><div class="chart" id="c7" role="img" aria-label="Percentatge acumulat de cancel·lacions segons els dies que falten per a l'arribada"></div><p class="cap" id="cap7"></p></div></div>
+</section>
+
+<section class="closing">
+
+  <blockquote style="margin-top:40px">«No és qui reserva, sinó com i quan: l'antelació sense compromís i els blocs d'intermediaris expliquen les cancel·lacions, i l'hotel té temps per actuar.»</blockquote>
+</section>
+
+<footer>
+
+</footer>
+
+<script src="dades.js"></script>
+<script src="grafics.js"></script>
+</body>
+</html>
