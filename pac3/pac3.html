@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PAC 3. Visualització de dades · Jordi Gervas</title>
+<style>
+  :root { --text: #111; --muted: #555; --line: #e5e5e5; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #fff; color: var(--text);
+         font: 17px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 56px 24px 80px; }
+  h1, h2 { font-weight: 700; line-height: 1.2; margin: 0; }
+  h1 { font-size: 32px; }
+  h2 { font-size: 24px; margin-top: 56px; padding-top: 24px; border-top: 1px solid var(--line); }
+  .autor { margin: 8px 0 0; color: var(--muted); }
+  p { margin: 16px 0; }
+  ul { margin: 16px 0; padding-left: 22px; }
+  li { margin: 6px 0; }
+  figure { margin: 28px 0; }
+  figure img { display: block; width: 100%; height: auto; border: 1px solid var(--line); }
+  figcaption { margin-top: 8px; color: var(--muted); }
+  blockquote { margin: 24px 0; padding-left: 16px; border-left: 3px solid var(--text); font-style: italic; }
+  .destacat { font-weight: 700; }
+</style>
+</head>
+<body>
+<main>
+
+  <h1>PAC 3. Visualització de dades</h1>
+  <p class="autor">Jordi Gervas</p>
+
+  <h2>1. Introducció</h2>
+
+  <p>L'objectiu d'aquest treball és el de descobrir patrons amagats en un conjunt de dades creant un relat segons la piràmide de Freytag.</p>
+
+  <p>El context és un conjunt de dades anomenat <i>Hotel Booking Demand</i>, publicat a <i>Data in Brief</i> el 2019 on trobem reserves d'un hotel de ciutat a Lisboa i d'un de platja a l'Algarve, entre el 2015 i el 2017.</p>
+
+  <p>Les meves preguntes analítiques inicials han estat les següents:</p>
+  <ul>
+    <li>Diferències entre tipus d'hotels. Paquets turístics vs turista ocasional i empresarial.</li>
+    <li>Tiquet mig de despesa per persona/dia.</li>
+    <li>Quantificar el temps de reserva anterior a l'arribada.</li>
+    <li>Quantificar el temps de cancel·lació anterior a la data de reserva.</li>
+    <li>Percentatge i perfil de clients repetidors.</li>
+    <li>Percentatge de cancel·lacions del total de reserves i perfil dels que cancel·len.</li>
+  </ul>
+
+  <h2>2. Dades i analítica visual</h2>
+
+  <p>El punt de partida és una exploració de les dades amb scripts en R.</p>
+
+  <p>Després de netejar valors extrems, com reserves de 55 adults o preus negatius, he treballat amb <strong>117.395</strong> habitacions reservades.</p>
+
+  <p>Tiquet mig de despesa. Les medianes són d'uns 100 € a la ciutat i uns 77 € a la platja, i l'hotel de platja té molta més dispersió</p>
+
+  <figure>
+    <img src="img/ADR_violi.png" alt="Barres al 100 % de la proporció de reserves cancel·lades per tipus d'hotel: al voltant del 42 % a l'hotel de ciutat i del 28 % a l'hotel de platja" width="742" height="566">
+    <figcaption>Comparativa de preu dia/persona de mitjana</figcaption>
+  </figure>
+  
+  <p>Gairebé quatre de cada deu reserves es cancel·len, i la ciutat cancel·la molt més que la platja, un 42 % davant d'un 28 %.</p>
+
+  <figure>
+    <img src="img/cancellacio_per_hotel.png" alt="Barres al 100 % de la proporció de reserves cancel·lades per tipus d'hotel: al voltant del 42 % a l'hotel de ciutat i del 28 % a l'hotel de platja" width="742" height="566">
+    <figcaption>Proporció de reserves cancel·lades per tipus d'hotel (1 = cancel·lada).</figcaption>
+  </figure>
+
+  <p>La nacionalitat com a indicador de cancel·lació: Portugal cancel·lava més del doble que la resta. Però sembla que és un biaix de registre, no un comportament.</p>
+
+  <figure>
+    <img src="img/cancellacio_local_internacional.png" alt="Barres al 100 % de la proporció de reserves cancel·lades segons l'origen: al voltant del 24 % en clients internacionals, del 58 % en residents a Portugal i del 12 % en reserves sense país" width="732" height="568">
+    <figcaption>Proporció de reserves cancel·lades segons l'origen del client (1 = cancel·lada).</figcaption>
+  </figure>
+
+<!--
+  <blockquote>«No és la nacionalitat: el país no sempre es coneix fins al check-in» (Antonio et al., 2019).</blockquote>
+
+  <p>Els gràfics de l'script en R responen bé preguntes sobre diferències entre hotels i el percentatge de cancel·lacions per hotel, i diferències sobre el preu.</p>
+
+  <p>Però no aquelles relacionades amb algunes de les meves hipòtesis inicials: antelació, temps de cancel·lació, clients repetidors i perfil d'aquests clients → nous gràfics en R.</p>
+
+  <p>Variables a analitzar: lead_time, reservation_status_date, deposit_type, is_repeated_guest i market_segment.</p>
+
+  <p class="destacat">Nous scripts en R i troballes</p>
+
+  <p>La troballa principal va sorgir en analitzar variables que l'script no representa: el que explica les cancel·lacions no és qui és el client, sinó com i quan reserva. Amb una setmana d'antelació es cancel·la el 10 % de les reserves; amb més d'un any, el 68 %. I qui no deixa cap petició especial cancel·la el doble. A més, hi ha un segon mecanisme sorprenent: les reserves amb dipòsit no reemborsable es cancel·len el 99 % de les vegades, perquè gairebé totes són blocs de places de grups i agències.</p>
+
+<p><strong>Fil narratiu proposat:</strong></p>
+<ul>
+  <li><strong>Exposició:</strong> dos hotels, dos negocis (troballa 1).</li>
+  <li><strong>Problema:</strong> la ciutat cancel·la molt més (gràfics 13–14).</li>
+  <li><strong>Fals culpable:</strong> el client portuguès, que en realitat és un biaix de registre (troballa 5). «No és la nacionalitat: el país no sempre es coneix fins al check-in (Antonio et al., 2019), i la diferència de Portugal sembla un efecte de registre.»</li>
+  <li><strong>Explicació real:</strong> antelació i manca de vinculació (troballa 2).</li>
+  <li><strong>Gir:</strong> la paradoxa del dipòsit no reemborsable, no protegeix (troballa 3).</li>
+  <li><strong>Contrapunt:</strong> els repetidors reserven tard i gairebé no fallen (troballa 4).</li>
+  <li><strong>Resolució:</strong> reconfirmació de les reserves amb molta antelació, revisió de les condicions de grups i fidelització corporativa.</li>
+</ul>
+
+La troballa principal va sorgir en analitzar variables que l'script no representava: el que explica les cancel·lacions no és qui és el client, sinó com i quan reserva. Amb una setmana d'antelació es cancel·la el 10 % de les reserves; amb més d'un any, el 68 %. I qui no deixa cap petició especial cancel·la el doble. A més, hi ha un segon mecanisme sorprenent: les reserves amb dipòsit no reemborsable es cancel·len el 99 % de les vegades, perquè gairebé totes són blocs de places de grups i agències.
+Vaig triar aquesta història, i no altres, perquè és robusta (es manté als dos hotels i també en reserves individuals), explica la diferència entre hotels en lloc de limitar-se a constatar-la, i porta a accions concretes.
+-->
+
+</main>
+</body>
+</html>
